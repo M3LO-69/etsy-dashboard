@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etsy — Tableau de bord vendeur</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F5F2;
+      --surface: #FFFFFF;
+      --surface2: #F2F0EC;
+      --border: rgba(0,0,0,0.08);
+      --border-strong: rgba(0,0,0,0.14);
+      --text: #1A1714;
+      --text-muted: #6B6560;
+      --text-hint: #9E9993;
+      --accent: #F1641E;
+      --accent-light: #FEF0E9;
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --green: #3B6D11;
+      --green-light: #EAF3DE;
+      --amber: #854F0B;
+      --amber-light: #FAEEDA;
+      --red: #A32D2D;
+      --red-light: #FCEBEB;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .logo-badge {
+      background: var(--accent);
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 20px;
+      letter-spacing: 0.3px;
+    }
+    .logo-text { font-size: 14px; font-weight: 600; color: var(--text); }
+    .logo-sub { font-size: 11px; color: var(--text-hint); margin-top: 1px; }
+
+    .nav-section { padding: 0 12px; margin-bottom: 8px; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 8px;
+      margin-bottom: 4px;
+      margin-top: 12px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--accent-light); color: var(--accent); }
+    .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+    /* ── Main ── */
+    .main { flex: 1; padding: 32px 36px; overflow-x: hidden; }
+
+    /* ── Header ── */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .page-title { font-size: 22px; font-weight: 600; color: var(--text); }
+    .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--surface2); }
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { background: #d9561a; }
+
+    select.select-styled {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6560' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+
+    /* ── KPI Grid ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .kpi-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+    .trend-up { background: var(--green-light); color: var(--green); }
+    .trend-down { background: var(--red-light); color: var(--red); }
+    .trend-arrow { font-size: 10px; }
+
+    /* ── Charts Row ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .charts-row-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .chart-card.full { grid-column: 1 / -1; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      margin-right: 4px;
+    }
+
+    /* ── Top 3 ── */
+    .top3-section { margin-bottom: 28px; }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .top3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .top3-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .top3-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+      opacity: 0.3;
+    }
+    .top3-card:first-child::before { opacity: 1; }
+    .top3-card:nth-child(2)::before { opacity: 0.6; }
+    .top3-rank {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .top3-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .top3-type {
+      font-size: 12px;
+      color: var(--text-hint);
+      margin-bottom: 12px;
+    }
+    .top3-stats {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .top3-stat-label { font-size: 11px; color: var(--text-hint); margin-bottom: 2px; }
+    .top3-stat-val { font-size: 14px; font-weight: 600; color: var(--text); }
+    .top3-profit { font-size: 13px; font-weight: 600; color: var(--green); }
+
+    /* ── Transactions Table ── */
+    .table-section { margin-bottom: 32px; }
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 10px; }
+    .toolbar-right { display: flex; align-items: center; gap: 8px; }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-hint);
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .search-input {
+      padding: 7px 10px 7px 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      width: 200px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .search-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+    .filter-select {
+      padding: 7px 28px 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B6560' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+    }
+    .filter-select:focus { outline: none; border-color: var(--accent); }
+
+    .tbl-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      table-layout: fixed;
+    }
+    thead th {
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 14px;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #FAFAF8; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-shipped { background: var(--green-light); color: var(--green); }
+    .pill-processing { background: var(--amber-light); color: var(--amber); }
+    .pill-delivered { background: var(--blue-light); color: var(--blue); }
+    .pill-cancelled { background: var(--red-light); color: var(--red); }
+
+    .tracking-code {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface2);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .profit-cell { font-weight: 600; color: var(--green); }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    .page-info { font-size: 12px; color: var(--text-muted); }
+    .pagination { display: flex; gap: 4px; }
+    .pg-btn {
+      padding: 5px 12px;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .pg-btn:hover:not(:disabled) { background: var(--surface2); }
+    .pg-btn:disabled { opacity: 0.35; cursor: default; }
+    .pg-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #1C1C1E;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      color: #FFFFFF;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px; right: 20px;
+      background: none;
+      border: none;
+      color: #8E8E93;
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 6px;
+      transition: color 0.15s;
+    }
+    .modal-close:hover { color: #FFFFFF; }
+    .modal h2 { font-size: 18px; font-weight: 600; color: #FFFFFF; margin-bottom: 4px; }
+    .modal-sub { font-size: 13px; color: #8E8E93; margin-bottom: 24px; }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .modal-grid.full { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.span2 { grid-column: 1 / -1; }
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #EBEBF5;
+    }
+    .form-label .req { color: var(--accent); margin-left: 2px; }
+    .form-input, .form-select, .form-textarea {
+      background: #2C2C2E;
+      border: 1px solid #3A3A3C;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: #FFFFFF;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: #6E6E73; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236E6E73' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-color: #2C2C2E;
+      padding-right: 32px;
+      cursor: pointer;
+    }
+    .form-select option { background: #2C2C2E; }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-date-wrapper { position: relative; }
+    .form-date-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    .form-input[type="date"] { padding-left: 36px; color-scheme: dark; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid #3A3A3C;
+    }
+    .btn-modal-cancel {
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: 1px solid #3A3A3C;
+      background: #2C2C2E;
+      color: #EBEBF5;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-modal-cancel:hover { background: #3A3A3C; }
+    .btn-modal-create {
+      padding: 10px 24px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-modal-create:hover { background: #d9561a; }
+    .modal-section-divider {
+      grid-column: 1 / -1;
+      height: 1px;
+      background: #3A3A3C;
+      margin: 4px 0;
+    }
+
+    /* ══════════════════════════════════════
+       PROFILE SCREEN  (style Netflix)
+    ══════════════════════════════════════ */
+    #profileScreen {
+      position: fixed;
+      inset: 0;
+      background: #141414;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      transition: opacity 0.6s ease;
+    }
+    #profileScreen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ps-logo {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 52px;
+      opacity: 0.9;
+    }
+    .ps-title {
+      font-size: 34px;
+      font-weight: 400;
+      color: #E5E5E5;
+      margin-bottom: 48px;
+      letter-spacing: -0.3px;
+    }
+    .ps-grid {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 52px;
+      max-width: 700px;
+    }
+    .ps-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      group: '';
+    }
+    .ps-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      border: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .ps-card:hover .ps-avatar {
+      border-color: #E5E5E5;
+      transform: scale(1.04);
+    }
+    .ps-card.add-card:hover .ps-avatar {
+      border-color: #E5E5E5;
+    }
+    .ps-name {
+      font-size: 15px;
+      color: #808080;
+      font-weight: 400;
+      transition: color 0.2s;
+      text-align: center;
+      max-width: 130px;
+    }
+    .ps-card:hover .ps-name { color: #E5E5E5; }
+
+    /* avatar colors */
+    .av-orange { background: linear-gradient(135deg, #F1641E 0%, #d9561a 100%); }
+    .av-blue   { background: linear-gradient(135deg, #185FA5 0%, #0c447c 100%); }
+    .av-green  { background: linear-gradient(135deg, #3B6D11 0%, #27500a 100%); }
+    .av-purple { background: linear-gradient(135deg, #533AB7 0%, #3C3489 100%); }
+    .av-pink   { background: linear-gradient(135deg, #D4537E 0%, #993556 100%); }
+    .av-teal   { background: linear-gradient(135deg, #1D9E75 0%, #0F6E56 100%); }
+    .av-add    { background: #242424; border: 3px dashed #555 !important; }
+
+    .ps-add-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #E5E5E5;
+      line-height: 1;
+    }
+
+    .ps-manage-btn {
+      background: transparent;
+      border: 1px solid #808080;
+      color: #808080;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 10px 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .ps-manage-btn:hover { background: #808080; color: #141414; border-color: #808080; }
+
+    /* active shop badge in sidebar */
+    .sidebar-shop-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      margin: 0 8px 4px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-light);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sidebar-shop-badge:hover { background: #fde0d0; }
+    .sidebar-shop-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .sidebar-shop-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-shop-sub {
+      font-size: 11px;
+      color: #c0572a;
+    }
+    .sidebar-switch-btn {
+      font-size: 10px;
+      color: #c0572a;
+      padding: 0 8px 12px 14px;
+      cursor: pointer;
+      display: block;
+      letter-spacing: 0.3px;
+    }
+    .sidebar-switch-btn:hover { text-decoration: underline; }
+
+    /* Create-profile modal */
+    #createProfileOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+    }
+    #createProfileOverlay.open { display: flex; }
+    .cp-modal {
+      background: #242424;
+      border-radius: 14px;
+      padding: 32px 36px;
+      width: 100%;
+      max-width: 460px;
+      color: #E5E5E5;
+      position: relative;
+    }
+    .cp-modal h3 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .cp-modal p  { font-size: 13px; color: #808080; margin-bottom: 28px; }
+    .cp-close {
+      position: absolute; top: 16px; right: 18px;
+      background: none; border: none; color: #808080;
+      font-size: 20px; cursor: pointer;
+    }
+    .cp-close:hover { color: #E5E5E5; }
+    .cp-emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .cp-emoji-btn {
+      width: 48px; height: 48px;
+      border-radius: 8px;
+      background: #333;
+      border: 2px solid transparent;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .cp-emoji-btn:hover { background: #444; }
+    .cp-emoji-btn.selected { border-color: var(--accent); background: #3a1f0f; }
+    .cp-color-picker {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .cp-color-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .cp-color-btn:hover { transform: scale(1.15); }
+    .cp-color-btn.selected { border-color: #E5E5E5; }
+    .cp-label { font-size: 12px; color: #808080; margin-bottom: 8px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; }
+    .cp-input {
+      width: 100%;
+      background: #333;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #E5E5E5;
+      font-family: 'DM Sans', sans-serif;
+      margin-bottom: 24px;
+    }
+    .cp-input:focus { outline: none; border-color: var(--accent); }
+    .cp-input::placeholder { color: #555; }
+    .cp-footer { display: flex; justify-content: flex-end; gap: 10px; }
+    .cp-btn-cancel {
+      background: transparent; border: 1px solid #555;
+      color: #808080; padding: 9px 20px; border-radius: 6px;
+      font-size: 13px; font-weight: 500; font-family: 'DM Sans',sans-serif;
+      cursor: pointer;
+    }
+    .cp-btn-cancel:hover { background: #333; color: #E5E5E5; }
+    .cp-btn-create {
+      background: var(--accent); border: none;
+      color: white; padding: 9px 22px; border-radius: 6px;
+      font-size: 13px; font-weight: 600; font-family: 'DM Sans',sans-serif;
+      cursor: pointer;
+    }
+    .cp-btn-create:hover { background: #d9561a; }
+
+    /* ── Delete / Manage mode ── */
+    .ps-manage-btn-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .ps-manage-btn.active-manage {
+      background: #E5E5E5;
+      color: #141414;
+      border-color: #E5E5E5;
+    }
+    .ps-card .ps-delete-btn {
+      display: none;
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e53935;
+      border: 2px solid #141414;
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .ps-card .ps-delete-btn:hover { background: #c62828; transform: scale(1.15); }
+    body.manage-mode .ps-card .ps-delete-btn { display: flex; }
+    body.manage-mode .ps-card .ps-avatar {
+      border-color: #555 !important;
+      transform: none !important;
+      animation: ps-wiggle 0.5s infinite alternate ease-in-out;
+    }
+    body.manage-mode .ps-card:hover .ps-avatar { border-color: #E5E5E5 !important; }
+    @keyframes ps-wiggle {
+      0%   { transform: rotate(-1.5deg) scale(1); }
+      100% { transform: rotate(1.5deg)  scale(1); }
+    }
+    body.manage-mode .ps-title-text::after {
+      content: ' — Mode gestion';
+      font-size: 18px;
+      color: #808080;
+    }
+
+    /* confirm delete mini-modal */
+    #confirmDeleteOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 10001;
+      align-items: center;
+      justify-content: center;
+    }
+    #confirmDeleteOverlay.open { display: flex; }
+    .cd-modal {
+      background: #242424;
+      border-radius: 14px;
+      padding: 28px 32px;
+      max-width: 360px;
+      width: 90%;
+      text-align: center;
+      color: #E5E5E5;
+    }
+    .cd-emoji { font-size: 42px; margin-bottom: 14px; }
+    .cd-modal h4 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .cd-modal p  { font-size: 13px; color: #808080; margin-bottom: 24px; line-height: 1.5; }
+    .cd-footer { display: flex; gap: 10px; justify-content: center; }
+    .cd-btn-cancel {
+      background: transparent; border: 1px solid #555;
+      color: #808080; padding: 9px 22px; border-radius: 6px;
+      font-size: 13px; font-weight: 500; font-family: 'DM Sans',sans-serif;
+      cursor: pointer;
+    }
+    .cd-btn-cancel:hover { background: #333; color: #E5E5E5; }
+    .cd-btn-delete {
+      background: #e53935; border: none;
+      color: white; padding: 9px 22px; border-radius: 6px;
+      font-size: 13px; font-weight: 600; font-family: 'DM Sans',sans-serif;
+      cursor: pointer;
+    }
+    .cd-btn-delete:hover { background: #c62828; }
+  </style>
+</head>
+<body>
+<!-- ══════════════════════════════════════
+     PROFILE SCREEN
+══════════════════════════════════════ -->
+<div id="profileScreen">
+  <div class="ps-logo">✦ Etsy Dashboard</div>
+  <div class="ps-title"><span class="ps-title-text">Qui gère la boutique ?</span></div>
+  <div class="ps-grid" id="psGrid"></div>
+  <div class="ps-manage-btn-row">
+    <button class="ps-manage-btn" onclick="openCreateProfile()">+ Ajouter une boutique</button>
+    <button class="ps-manage-btn" id="manageModeBtn" onclick="toggleManageMode()">✎ Gérer les boutiques</button>
+  </div>
+</div>
+
+<!-- Confirm delete modal -->
+<div id="confirmDeleteOverlay">
+  <div class="cd-modal">
+    <div class="cd-emoji" id="cdEmoji">🗑️</div>
+    <h4 id="cdTitle">Supprimer cette boutique ?</h4>
+    <p id="cdText">Cette action est irréversible. Toutes les données associées à cette boutique seront perdues.</p>
+    <div class="cd-footer">
+      <button class="cd-btn-cancel" onclick="closeConfirmDelete()">Annuler</button>
+      <button class="cd-btn-delete" onclick="confirmDeleteProfile()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create profile modal -->
+<div id="createProfileOverlay" onclick="handleCpOverlay(event)">
+  <div class="cp-modal" id="cpModal">
+    <button class="cp-close" onclick="closeCreateProfile()">✕</button>
+    <h3>Nouvelle boutique</h3>
+    <p>Choisissez un emoji, une couleur et un nom pour votre boutique.</p>
+
+    <div class="cp-label">Emoji</div>
+    <div class="cp-emoji-picker" id="cpEmojiPicker"></div>
+
+    <div class="cp-label">Couleur</div>
+    <div class="cp-color-picker" id="cpColorPicker"></div>
+
+    <div class="cp-label">Nom de la boutique</div>
+    <input class="cp-input" id="cpName" type="text" placeholder="ex: Ma Boutique Créative" maxlength="28" />
+
+    <div class="cp-footer">
+      <button class="cp-btn-cancel" onclick="closeCreateProfile()">Annuler</button>
+      <button class="cp-btn-create" onclick="saveNewProfile()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;"><span class="logo-badge">Etsy</span></div>
+        <div class="logo-text" style="margin-top:6px;">Tableau de bord</div>
+        <div class="logo-sub">Multi-boutiques</div>
+      </div>
+    </div>
+
+    <!-- Active shop display -->
+    <div id="sidebarShop" class="sidebar-shop-badge" onclick="goToProfiles()">
+      <div class="sidebar-shop-avatar" id="sidebarAvatar"></div>
+      <div>
+        <div class="sidebar-shop-name" id="sidebarShopName">Ma Boutique</div>
+        <div class="sidebar-shop-sub">Boutique active</div>
+      </div>
+    </div>
+    <span class="sidebar-switch-btn" onclick="goToProfiles()">⇄ Changer de boutique</span>
+
+    <nav class="nav-section">
+      <div class="nav-label">Général</div>
+      <a class="nav-item active" href="#overview">
+        <span class="nav-icon">📊</span> Vue d'ensemble
+      </a>
+      <a class="nav-item" href="#stats">
+        <span class="nav-icon">📈</span> Statistiques
+      </a>
+      <a class="nav-item" href="#products">
+        <span class="nav-icon">🛍️</span> Produits
+      </a>
+      <a class="nav-item" href="#transactions">
+        <span class="nav-icon">📋</span> Transactions
+      </a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-label">Paramètres</div>
+      <a class="nav-item" href="#">
+        <span class="nav-icon">⚙️</span> Réglages
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ── Main content ── -->
+  <main class="main">
+
+    <!-- Header -->
+    <div class="page-header" id="overview">
+      <div>
+        <div class="page-title">Vue d'ensemble</div>
+        <div class="page-sub">Performances de votre boutique Etsy</div>
+      </div>
+      <div class="header-actions">
+        <select class="select-styled" id="yearSel" onchange="updateYear()">
+          <option value="2024">Année 2024</option>
+          <option value="2023">Année 2023</option>
+        </select>
+        <button class="btn btn-accent" onclick="openModal()">+ Ajouter une transaction</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Chiffre d'affaires</div>
+        <div class="kpi-value" id="kpi-ca">18 420 €</div>
+        <span class="kpi-trend trend-up"><span class="trend-arrow">↑</span><span id="kpi-ca-trend">+23% vs 2023</span></span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Profit net</div>
+        <div class="kpi-value" id="kpi-profit">9 840 €</div>
+        <span class="kpi-trend trend-up"><span class="trend-arrow">↑</span><span id="kpi-profit-trend">+18% vs 2023</span></span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Panier moyen</div>
+        <div class="kpi-value" id="kpi-panier">38,80 €</div>
+        <span class="kpi-trend trend-up"><span class="trend-arrow">↑</span><span id="kpi-panier-trend">+5% vs 2023</span></span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Commandes</div>
+        <div class="kpi-value" id="kpi-orders">475</div>
+        <span class="kpi-trend trend-up"><span class="trend-arrow">↑</span><span id="kpi-orders-trend">+17% vs 2023</span></span>
+      </div>
+    </div>
+
+    <!-- Charts row 1 -->
+    <div id="stats" class="charts-row">
+      <div class="chart-card">
+        <div class="card-header">
+          <div class="card-title">CA & profit mensuel</div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#F1641E;"></span>CA</span>
+            <span><span class="legend-dot" style="background:#F1641E;opacity:0.35;"></span>Profit</span>
+          </div>
+        </div>
+        <div style="position:relative;height:230px;">
+          <canvas id="monthlyChart" role="img" aria-label="CA et profit par mois"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="card-header">
+          <div class="card-title">Évolution annuelle</div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#F1641E;"></span>CA</span>
+            <span><span class="legend-dot" style="background:#185FA5;"></span>Profit</span>
+          </div>
+        </div>
+        <div style="position:relative;height:230px;">
+          <canvas id="annualChart" role="img" aria-label="Évolution annuelle CA et profit"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts row 2 -->
+    <div class="charts-row-3">
+      <div class="chart-card">
+        <div class="card-header">
+          <div class="card-title">Commandes mensuelles</div>
+        </div>
+        <div style="position:relative;height:200px;">
+          <canvas id="ordersChart" role="img" aria-label="Commandes par mois"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="card-header">
+          <div class="card-title">Commandes par pays</div>
+        </div>
+        <div style="position:relative;height:200px;">
+          <canvas id="countryChart" role="img" aria-label="Répartition par pays"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top 3 produits -->
+    <div class="top3-section" id="products">
+      <div class="section-header">
+        <div class="section-title">Top 3 produits vendus</div>
+      </div>
+      <div class="top3-grid" id="top3Container"></div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="table-section" id="transactions">
+      <div class="section-header">
+        <div class="section-title">Toutes les transactions</div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input class="search-input" type="text" id="searchInput" placeholder="Rechercher..." oninput="filterTable()" />
+            </div>
+            <select class="filter-select" id="statusFilter" onchange="filterTable()">
+              <option value="">Tous les statuts</option>
+              <option value="Expédié">Expédié</option>
+              <option value="En cours">En cours</option>
+              <option value="Livré">Livré</option>
+              <option value="Annulé">Annulé</option>
+            </select>
+            <select class="filter-select" id="destFilter" onchange="filterTable()">
+              <option value="">Tous les pays</option>
+              <option value="France">France</option>
+              <option value="Allemagne">Allemagne</option>
+              <option value="Belgique">Belgique</option>
+              <option value="États-Unis">États-Unis</option>
+              <option value="Royaume-Uni">Royaume-Uni</option>
+              <option value="Suisse">Suisse</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <span id="resultsCount" style="font-size:12px;color:var(--text-hint);"></span>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:90px;">Date</th>
+                <th style="width:90px;">Statut</th>
+                <th style="width:150px;">Article</th>
+                <th style="width:100px;">Destination</th>
+                <th style="width:90px;">Expédié de</th>
+                <th style="width:130px;">Client</th>
+                <th style="width:170px;">Adresse</th>
+                <th style="width:70px;">Profit</th>
+                <th style="width:130px;">N° de suivi</th>
+              </tr>
+            </thead>
+            <tbody id="transBody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <div class="page-info" id="pageInfo"></div>
+          <div class="pagination" id="paginationBtns"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ──────────────────────────────────────────
+     DONNÉES — modifiez ici vos vraies données
+─────────────────────────────────────────── -->
+<script>
+
+/* ════════════════════════════════
+   KPI par année
+════════════════════════════════ */
+const kpiData = {
+  2024: { ca: 18420, profit: 9840, orders: 475, caVsLabel: '+23% vs 2023', profitVsLabel: '+18% vs 2023', panierVsLabel: '+5% vs 2023', ordersVsLabel: '+17% vs 2023', trendDir: 'up' },
+  2023: { ca: 14980, profit: 8340, orders: 406, caVsLabel: '+34% vs 2022', profitVsLabel: '+49% vs 2022', panierVsLabel: '+3% vs 2022', ordersVsLabel: '+29% vs 2022', trendDir: 'up' }
+};
+
+/* ════════════════════════════════
+   Données mensuelles par année
+════════════════════════════════ */
+const monthlyData = {
+  2024: {
+    ca:     [980,1050,1320,1480,1560,1820,1680,1740,1950,1860,1390,590],
+    profit: [490, 520, 660, 740, 780, 910, 840, 870, 975, 930, 695,430],
+    orders: [ 25,  27,  34,  38,  40,  47,  43,  45,  50,  48,  36, 42]
+  },
+  2023: {
+    ca:     [750,820,980,1100,1200,1450,1320,1380,1520,1480,1100,900],
+    profit: [375,410,490, 550, 600, 725, 660, 690, 760, 740, 550,450],
+    orders: [ 19, 21, 25,  28,  31,  37,  34,  35,  39,  38,  28, 23]
+  }
+};
+
+/* ════════════════════════════════
+   Évolution annuelle
+════════════════════════════════ */
+const annualData = {
+  labels:  ['2022', '2023', '2024'],
+  ca:      [11200,  14980,  18420],
+  profit:  [ 5600,   8340,   9840]
+};
+
+/* ════════════════════════════════
+   Commandes par pays
+════════════════════════════════ */
+const countryData = {
+  labels: ['France','Allemagne','États-Unis','Royaume-Uni','Belgique','Suisse','Autre'],
+  data:   [142,     68,         55,           42,           38,        30,      100]
+};
+
+/* ════════════════════════════════
+   Top 3 produits
+════════════════════════════════ */
+const top3 = [
+  { rank: 1, name: 'Bracelet macramé personnalisé',   type: 'Bijoux / Accessoires', orders: 98, ca: '3 822 €', profit: '1 960 €' },
+  { rank: 2, name: 'Bougie artisanale soja & lavande', type: 'Maison & Déco',        orders: 76, ca: '2 204 €', profit: '1 320 €' },
+  { rank: 3, name: 'Carnet aquarelle fait main',        type: 'Papeterie',            orders: 62, ca: '1 550 €', profit:   '930 €' }
+];
+
+/* ════════════════════════════════
+   Transactions
+   Champs :
+   date       → "YYYY-MM-DD"
+   status     → "Livré" | "Expédié" | "En cours" | "Annulé"
+   article    → nom de l'article
+   dest       → pays de destination
+   from       → pays d'expédition
+   prenom     → prénom du client
+   nom        → nom du client
+   address    → adresse complète
+   profit     → ex. "18 €"
+   tracking   → numéro de suivi ou "—"
+════════════════════════════════ */
+const transactions = [
+  {date:'2024-11-15',status:'Livré',    article:'Bracelet macramé',          dest:'France',      from:'France',prenom:'Marie',   nom:'Dupont',   address:'12 rue des Lilas, 75011 Paris',             profit:'18 €', tracking:'LP123456789FR'},
+  {date:'2024-11-12',status:'Expédié',  article:'Bougie lavande',            dest:'Belgique',    from:'France',prenom:'Sophie',  nom:'Lambert',  address:'Rue du Marché 8, 1000 Bruxelles',           profit:'14 €', tracking:'LP987654321FR'},
+  {date:'2024-11-10',status:'Livré',    article:'Carnet aquarelle',          dest:'Suisse',      from:'France',prenom:'Claire',  nom:'Müller',   address:'Bahnhofstr. 22, 8001 Zürich',               profit:'12 €', tracking:'LP112233445FR'},
+  {date:'2024-11-08',status:'En cours', article:'Bracelet personnalisé',     dest:'Allemagne',   from:'France',prenom:'Anna',    nom:'Schmidt',  address:'Hauptstraße 15, 10117 Berlin',              profit:'22 €', tracking:'LP556677889FR'},
+  {date:'2024-11-05',status:'Expédié',  article:'Bougie artisanale',         dest:'Espagne',     from:'France',prenom:'Isabel', nom:'García',   address:'Calle Mayor 45, 28013 Madrid',              profit:'14 €', tracking:'LP223344556FR'},
+  {date:'2024-11-02',status:'Livré',    article:'Carnet personnalisé',       dest:'Italie',      from:'France',prenom:'Marco',  nom:'Rossi',    address:'Via Roma 18, 00100 Rome',                   profit:'16 €', tracking:'LP334455667FR'},
+  {date:'2024-10-28',status:'Livré',    article:'Bracelet argent',           dest:'Pays-Bas',    from:'France',prenom:'Emma',   nom:'De Vries', address:'Keizersgracht 42, 1015 Amsterdam',          profit:'19 €', tracking:'LP445566778FR'},
+  {date:'2024-10-25',status:'Annulé',   article:'Bougie cire d\'abeille',   dest:'France',      from:'France',prenom:'Lucie',  nom:'Bernard',  address:'5 av. Victor Hugo, 69002 Lyon',             profit:'0 €',  tracking:'—'},
+  {date:'2024-10-22',status:'Livré',    article:'Carnet kraft',              dest:'Canada',      from:'France',prenom:'Julie',  nom:'Tremblay', address:'230 rue Saint-Paul, Montréal QC',           profit:'20 €', tracking:'LP667788990FR'},
+  {date:'2024-10-19',status:'Expédié',  article:'Bracelet bohème',           dest:'Australie',   from:'France',prenom:'Sarah',  nom:'Williams', address:'42 George St, Sydney NSW 2000',             profit:'24 €', tracking:'LP778899001FR'},
+  {date:'2024-10-15',status:'Livré',    article:'Bougie vanille',            dest:'France',      from:'France',prenom:'Camille',nom:'Martin',   address:'8 rue du Faubourg, 75001 Paris',            profit:'13 €', tracking:'LP889900112FR'},
+  {date:'2024-10-12',status:'Livré',    article:'Bracelet macramé',          dest:'États-Unis',  from:'France',prenom:'Jessica',nom:'Taylor',   address:'1234 Oak Ave, New York NY 10001',           profit:'21 €', tracking:'LP900011223FR'},
+  {date:'2024-10-08',status:'Expédié',  article:'Carnet tissu',              dest:'Royaume-Uni', from:'France',prenom:'Emily',  nom:'Johnson',  address:'15 Baker Street, London W1U 6NQ',           profit:'17 €', tracking:'LP011122334FR'},
+  {date:'2024-10-05',status:'Livré',    article:'Bougie cèdre',              dest:'Suède',       from:'France',prenom:'Astrid', nom:'Lindqvist',address:'Storgatan 7, 111 29 Stockholm',             profit:'15 €', tracking:'LP122233445FR'},
+  {date:'2024-09-30',status:'Livré',    article:'Bracelet cuivre',           dest:'Portugal',    from:'France',prenom:'Beatriz',nom:'Ferreira',  address:'Rua Augusta 12, 1100 Lisbonne',             profit:'20 €', tracking:'LP233344556FR'},
+  {date:'2024-09-27',status:'Livré',    article:'Carnet relié',              dest:'France',      from:'France',prenom:'Théo',   nom:'Petit',    address:'3 place Bellecour, 69002 Lyon',             profit:'14 €', tracking:'LP344455667FR'},
+  {date:'2024-09-24',status:'En cours', article:'Bougie boisée',             dest:'Danemark',    from:'France',prenom:'Lars',   nom:'Hansen',   address:'Strøget 50, 1159 Copenhague',               profit:'16 €', tracking:'LP455566778FR'},
+  {date:'2024-09-20',status:'Livré',    article:'Bracelet pierre',           dest:'Japon',       from:'France',prenom:'Yuki',   nom:'Tanaka',   address:'1-1-1 Shibuya, Tokyo 150-0002',             profit:'28 €', tracking:'LP566677889FR'},
+  {date:'2024-09-17',status:'Expédié',  article:'Carnet aquarelle',          dest:'Mexique',     from:'France',prenom:'Sofía',  nom:'Herrera',  address:'Av. Reforma 55, CDMX 06600',                profit:'22 €', tracking:'LP677788990FR'},
+  {date:'2024-09-14',status:'Livré',    article:'Bougie jasmin',             dest:'France',      from:'France',prenom:'Nathalie',nom:'Leroy',   address:'27 rue de Rivoli, 75004 Paris',             profit:'13 €', tracking:'LP788899001FR'}
+];
+</script>
+
+<!-- ──────────────────────────────────────────
+     LOGIQUE — ne modifier que si nécessaire
+─────────────────────────────────────────── -->
+<script>
+const MONTHS = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+let currentPage = 1;
+const PER_PAGE = 8;
+let filtered = [...transactions];
+
+function fmt(n) { return n.toLocaleString('fr-FR'); }
+
+/* ── KPI update ── */
+function updateYear() {
+  const y = parseInt(document.getElementById('yearSel').value);
+  const d = kpiData[y];
+  const panier = (d.ca / d.orders).toFixed(2).replace('.', ',');
+  document.getElementById('kpi-ca').textContent    = fmt(d.ca) + ' €';
+  document.getElementById('kpi-profit').textContent = fmt(d.profit) + ' €';
+  document.getElementById('kpi-panier').textContent = panier + ' €';
+  document.getElementById('kpi-orders').textContent  = d.orders;
+  document.getElementById('kpi-ca-trend').textContent     = d.caVsLabel;
+  document.getElementById('kpi-profit-trend').textContent = d.profitVsLabel;
+  document.getElementById('kpi-panier-trend').textContent = d.panierVsLabel;
+  document.getElementById('kpi-orders-trend').textContent = d.ordersVsLabel;
+  updateCharts(y);
+}
+
+/* ── Charts ── */
+let monthlyChart, ordersChart;
+
+function initCharts() {
+  const d = monthlyData[2024];
+  const defaults = { responsive: true, maintainAspectRatio: false };
+  const gridColor = 'rgba(0,0,0,0.06)';
+  const tickFont  = { size: 11, family: "'DM Sans', sans-serif" };
+
+  monthlyChart = new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: MONTHS,
+      datasets: [
+        { label: 'CA',     data: d.ca,     backgroundColor: '#F1641E', borderRadius: 4, barPercentage: 0.65 },
+        { label: 'Profit', data: d.profit, backgroundColor: 'rgba(241,100,30,0.25)', borderRadius: 4, barPercentage: 0.65 }
+      ]
+    },
+    options: { ...defaults, plugins: { legend: { display: false } }, scales: {
+      x: { grid: { display: false }, ticks: { font: tickFont } },
+      y: { grid: { color: gridColor }, ticks: { callback: v => v + '€', font: tickFont } }
+    }}
+  });
+
+  new Chart(document.getElementById('annualChart'), {
+    type: 'line',
+    data: {
+      labels: annualData.labels,
+      datasets: [
+        { label:'CA',     data: annualData.ca,     borderColor:'#F1641E', backgroundColor:'rgba(241,100,30,0.08)', tension:0.4, fill:true, pointRadius:6, pointBackgroundColor:'#F1641E' },
+        { label:'Profit', data: annualData.profit, borderColor:'#185FA5', backgroundColor:'rgba(24,95,165,0.06)',  tension:0.4, fill:true, pointRadius:6, pointBackgroundColor:'#185FA5', borderDash:[5,3] }
+      ]
+    },
+    options: { ...defaults, plugins: { legend: { display: false } }, scales: {
+      x: { grid: { display: false }, ticks: { font: tickFont } },
+      y: { grid: { color: gridColor }, ticks: { callback: v => v + '€', font: tickFont } }
+    }}
+  });
+
+  ordersChart = new Chart(document.getElementById('ordersChart'), {
+    type: 'bar',
+    data: {
+      labels: MONTHS,
+      datasets: [{ label:'Commandes', data: d.orders, backgroundColor:'#185FA5', borderRadius: 4, barPercentage: 0.65 }]
+    },
+    options: { ...defaults, plugins: { legend: { display: false } }, scales: {
+      x: { grid: { display: false }, ticks: { font: tickFont } },
+      y: { grid: { color: gridColor }, ticks: { font: tickFont } }
+    }}
+  });
+
+  new Chart(document.getElementById('countryChart'), {
+    type: 'doughnut',
+    data: {
+      labels: countryData.labels,
+      datasets: [{ data: countryData.data, backgroundColor: ['#F1641E','#185FA5','#3B6D11','#854F0B','#533AB7','#0F6E56','#888780'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: { ...defaults, plugins: { legend: { position:'right', labels: { font: { size:11, family:"'DM Sans',sans-serif" }, boxWidth:10, padding:8 } } }, cutout: '60%' }
+  });
+}
+
+function updateCharts(y) {
+  const d = monthlyData[y];
+  monthlyChart.data.datasets[0].data = d.ca;
+  monthlyChart.data.datasets[1].data = d.profit;
+  monthlyChart.update();
+  ordersChart.data.datasets[0].data = d.orders;
+  ordersChart.update();
+}
+
+/* ── Top 3 ── */
+function renderTop3() {
+  document.getElementById('top3Container').innerHTML = top3.map(p => `
+    <div class="top3-card">
+      <div class="top3-rank">#${p.rank} — Meilleure vente</div>
+      <div class="top3-name">${p.name}</div>
+      <div class="top3-type">${p.type}</div>
+      <div class="top3-stats">
+        <div>
+          <div class="top3-stat-label">Ventes</div>
+          <div class="top3-stat-val">${p.orders}</div>
+        </div>
+        <div>
+          <div class="top3-stat-label">CA</div>
+          <div class="top3-stat-val">${p.ca}</div>
+        </div>
+        <div>
+          <div class="top3-stat-label">Profit</div>
+          <div class="top3-profit">${p.profit}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── Status pill ── */
+function pillClass(s) {
+  if (s === 'Livré')    return 'pill-delivered';
+  if (s === 'Expédié')  return 'pill-shipped';
+  if (s === 'En cours') return 'pill-processing';
+  return 'pill-cancelled';
+}
+
+/* ── Table ── */
+function renderTable() {
+  const start = (currentPage - 1) * PER_PAGE;
+  const page  = filtered.slice(start, start + PER_PAGE);
+  document.getElementById('transBody').innerHTML = page.map(t => `
+    <tr>
+      <td>${t.date.split('-').reverse().join('/')}</td>
+      <td><span class="status-pill ${pillClass(t.status)}">${t.status}</span></td>
+      <td title="${t.article}">${t.article}</td>
+      <td>${t.dest}</td>
+      <td>${t.from}</td>
+      <td title="${t.prenom} ${t.nom}">${t.prenom} ${t.nom}</td>
+      <td title="${t.address}">${t.address}</td>
+      <td class="profit-cell">${t.profit}</td>
+      <td>${t.tracking === '—' ? '<span style="color:var(--text-hint)">—</span>' : `<span class="tracking-code">${t.tracking}</span>`}</td>
+    </tr>`).join('');
+
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  document.getElementById('pageInfo').textContent =
+    `${start + 1}–${Math.min(start + PER_PAGE, total)} sur ${total} transactions`;
+  document.getElementById('resultsCount').textContent =
+    filtered.length < transactions.length ? `${filtered.length} résultats` : '';
+
+  const btns = document.getElementById('paginationBtns');
+  let html = `<button class="pg-btn" onclick="changePage(-1)" ${currentPage <= 1 ? 'disabled' : ''}>← Préc.</button>`;
+  for (let i = 1; i <= pages; i++) {
+    html += `<button class="pg-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button class="pg-btn" onclick="changePage(1)" ${currentPage >= pages ? 'disabled' : ''}>Suiv. →</button>`;
+  btns.innerHTML = html;
+}
+
+function filterTable() {
+  const q  = document.getElementById('searchInput').value.toLowerCase();
+  const s  = document.getElementById('statusFilter').value;
+  const de = document.getElementById('destFilter').value;
+  filtered = transactions.filter(t => {
+    const matchQ  = !q  || [t.article, t.prenom, t.nom, t.dest, t.tracking].join(' ').toLowerCase().includes(q);
+    const matchS  = !s  || t.status === s;
+    const matchDe = !de || t.dest === de;
+    return matchQ && matchS && matchDe;
+  });
+  currentPage = 1;
+  renderTable();
+}
+
+function changePage(d) { currentPage += d; renderTable(); }
+function goPage(n)      { currentPage  = n; renderTable(); }
+
+/* ── Init ── */
+document.addEventListener('DOMContentLoaded', () => {
+  renderTop3();
+  renderTable();
+  initCharts();
+});
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<!-- ── Modal Créer une transaction ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Créer une transaction</h2>
+    <p class="modal-sub">Enregistrez une nouvelle transaction</p>
+
+    <div class="modal-grid">
+
+      <!-- Type -->
+      <div class="form-group">
+        <label class="form-label">Type <span class="req">*</span></label>
+        <select class="form-select" id="m-type">
+          <option value="Commande">Commande</option>
+          <option value="Remboursement">Remboursement</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+
+      <!-- Date -->
+      <div class="form-group">
+        <label class="form-label">Date <span class="req">*</span></label>
+        <div class="form-date-wrapper">
+          <span class="form-date-icon">📅</span>
+          <input class="form-input" type="date" id="m-date" />
+        </div>
+      </div>
+
+      <!-- Prénom -->
+      <div class="form-group">
+        <label class="form-label">Prénom <span class="req">*</span></label>
+        <input class="form-input" type="text" id="m-prenom" placeholder="Prénom du client" />
+      </div>
+
+      <!-- Nom -->
+      <div class="form-group">
+        <label class="form-label">Nom <span class="req">*</span></label>
+        <input class="form-input" type="text" id="m-nom" placeholder="Nom du client" />
+      </div>
+
+      <!-- Produit -->
+      <div class="form-group span2">
+        <label class="form-label">Produit <span class="req">*</span></label>
+        <select class="form-select" id="m-article">
+          <option value="" disabled selected>Sélectionner un produit...</option>
+          <option>Bracelet macramé personnalisé</option>
+          <option>Bougie artisanale soja &amp; lavande</option>
+          <option>Carnet aquarelle fait main</option>
+          <option>Bracelet argent</option>
+          <option>Bougie vanille</option>
+          <option>Carnet kraft</option>
+          <option>Autre</option>
+        </select>
+      </div>
+
+      <!-- Statut -->
+      <div class="form-group span2">
+        <label class="form-label">Statut <span class="req">*</span></label>
+        <select class="form-select" id="m-status">
+          <option value="En cours">À envoyer</option>
+          <option value="Expédié">Expédié</option>
+          <option value="Livré">Livré</option>
+          <option value="Annulé">Annulé</option>
+        </select>
+      </div>
+
+      <div class="modal-section-divider"></div>
+
+      <!-- Montant payé -->
+      <div class="form-group">
+        <label class="form-label">Montant payé <span class="req">*</span></label>
+        <input class="form-input" type="number" id="m-montant" placeholder="0.00" step="0.01" min="0" />
+      </div>
+
+      <!-- Coût produit -->
+      <div class="form-group">
+        <label class="form-label">Coût produit <span class="req">*</span></label>
+        <input class="form-input" type="number" id="m-cout" placeholder="0.00" step="0.01" min="0" />
+      </div>
+
+      <!-- Frais plateforme -->
+      <div class="form-group span2">
+        <label class="form-label">Frais plateforme <span class="req">*</span></label>
+        <input class="form-input" type="number" id="m-frais" placeholder="0.00" step="0.01" min="0" />
+      </div>
+
+      <div class="modal-section-divider"></div>
+
+      <!-- Pays -->
+      <div class="form-group">
+        <label class="form-label">Pays <span class="req">*</span></label>
+        <select class="form-select" id="m-pays">
+          <option value="" disabled selected>Sélectionner un pays...</option>
+          <option>France</option>
+          <option>Belgique</option>
+          <option>Suisse</option>
+          <option>Allemagne</option>
+          <option>Espagne</option>
+          <option>Italie</option>
+          <option>Pays-Bas</option>
+          <option>Royaume-Uni</option>
+          <option>États-Unis</option>
+          <option>Canada</option>
+          <option>Australie</option>
+          <option>Japon</option>
+          <option>Mexique</option>
+          <option>Portugal</option>
+          <option>Suède</option>
+          <option>Danemark</option>
+          <option>Autre</option>
+        </select>
+      </div>
+
+      <!-- Ville -->
+      <div class="form-group">
+        <label class="form-label">Ville <span class="req">*</span></label>
+        <input class="form-input" type="text" id="m-ville" placeholder="Entrer le nom de la ville..." />
+      </div>
+
+      <!-- Adresse -->
+      <div class="form-group span2">
+        <label class="form-label">Adresse</label>
+        <input class="form-input" type="text" id="m-adresse" placeholder="Rue, numéro, code postal..." />
+      </div>
+
+      <div class="modal-section-divider"></div>
+
+      <!-- Numéro de suivi -->
+      <div class="form-group span2">
+        <label class="form-label">Numéro de suivi</label>
+        <input class="form-input" type="text" id="m-tracking" placeholder="Numéro de suivi" style="font-family:'DM Mono',monospace;" />
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group span2">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="m-notes" placeholder="Notes supplémentaires..."></textarea>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-modal-create" onclick="createTransaction()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Modal logic ── */
+function openModal() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('m-date').value = today;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  resetModal();
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function resetModal() {
+  ['m-type','m-date','m-prenom','m-nom','m-article','m-status','m-montant',
+   'm-cout','m-frais','m-pays','m-ville','m-adresse','m-tracking','m-notes']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = el.tagName === 'SELECT' ? el.options[0]?.value ?? '' : ''; });
+}
+
+/* ════════════════════════════════════════════════════
+   ⚙️  CONFIGURATION GOOGLE SHEETS
+   Collez ici l'URL de votre Google Apps Script
+   (voir le guide GUIDE_INSTALLATION.md)
+════════════════════════════════════════════════════ */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyrLG8-uBmwch1Io4H8WsXPOv4IVM5ZBKFSxLVfDqnil3B3nXJ0ov2W-SSCeT2oA_FHHg/exec';
+
+/* ── Toast notifications ── */
+function showToast(msg, type = 'success') {
+  const existing = document.getElementById('toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.id = 'toast';
+  t.textContent = msg;
+  t.style.cssText = `
+    position:fixed; bottom:28px; right:28px; z-index:99999;
+    padding:12px 20px; border-radius:10px; font-size:13px; font-weight:500;
+    font-family:'DM Sans',sans-serif; box-shadow:0 4px 20px rgba(0,0,0,0.2);
+    background:${type==='success'?'#3B6D11':type==='error'?'#A32D2D':'#185FA5'};
+    color:white; opacity:0; transition:opacity 0.3s;
+  `;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { t.style.opacity = '1'; });
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+}
+
+/* ── Charger les transactions depuis Google Sheets au démarrage ── */
+async function loadTransactionsFromSheet(shopName) {
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'COLLER_VOTRE_URL_ICI') return;
+  try {
+    const url = `${APPS_SCRIPT_URL}?action=getAll&shop=${encodeURIComponent(shopName)}`;
+    const res  = await fetch(url);
+    const data = await res.json();
+    if (data.success && Array.isArray(data.rows) && data.rows.length > 0) {
+      transactions.splice(0, transactions.length, ...data.rows);
+      filtered = [...transactions];
+      currentPage = 1;
+      renderTable();
+      showToast(`✓ ${data.rows.length} transactions chargées`, 'success');
+    }
+  } catch (err) {
+    console.warn('Impossible de charger depuis Google Sheets :', err);
+  }
+}
+
+async function createTransaction() {
+  const prenom   = document.getElementById('m-prenom').value.trim();
+  const nom      = document.getElementById('m-nom').value.trim();
+  const article  = document.getElementById('m-article').value;
+  const date     = document.getElementById('m-date').value;
+  const status   = document.getElementById('m-status').value;
+  const type     = document.getElementById('m-type').value;
+  const montant  = parseFloat(document.getElementById('m-montant').value) || 0;
+  const cout     = parseFloat(document.getElementById('m-cout').value) || 0;
+  const frais    = parseFloat(document.getElementById('m-frais').value) || 0;
+  const pays     = document.getElementById('m-pays').value;
+  const ville    = document.getElementById('m-ville').value.trim();
+  const adresse  = document.getElementById('m-adresse').value.trim();
+  const tracking = document.getElementById('m-tracking').value.trim() || '—';
+  const notes    = document.getElementById('m-notes').value.trim();
+
+  if (!prenom || !nom || !article || !date || !pays || !ville) {
+    showToast('⚠️ Veuillez remplir tous les champs obligatoires (*)', 'error');
+    return;
+  }
+
+  const profit = Math.max(0, montant - cout - frais);
+  const shopName = activeProfile ? activeProfile.name : 'Ma Boutique';
+
+  const newTx = {
+    date,
+    type,
+    status,
+    article,
+    dest:     pays,
+    from:     'France',
+    prenom,
+    nom,
+    address:  adresse || `${ville}, ${pays}`,
+    montant:  montant.toFixed(2),
+    cout:     cout.toFixed(2),
+    frais:    frais.toFixed(2),
+    profit:   profit.toFixed(2).replace('.', ',') + ' €',
+    tracking,
+    notes,
+    shop:     shopName,
+  };
+
+  /* ── Affichage immédiat dans le tableau ── */
+  transactions.unshift(newTx);
+  filtered = [...transactions];
+  currentPage = 1;
+  renderTable();
+  closeModal();
+
+  /* ── Sauvegarde dans Google Sheets ── */
+  if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL === 'COLLER_VOTRE_URL_ICI') {
+    showToast('⚠️ Google Sheets non configuré (voir guide)', 'info');
+    return;
+  }
+
+  /* Bouton en état "chargement" */
+  const createBtn = document.querySelector('.btn-modal-create');
+  if (createBtn) { createBtn.disabled = true; createBtn.textContent = 'Enregistrement...'; }
+
+  try {
+    const res  = await fetch(APPS_SCRIPT_URL, {
+      method:  'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body:    JSON.stringify({ action: 'append', row: newTx }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('✓ Transaction enregistrée dans Google Sheets', 'success');
+    } else {
+      showToast('❌ Erreur lors de la sauvegarde', 'error');
+    }
+  } catch (err) {
+    console.error('Erreur Google Sheets :', err);
+    showToast('❌ Connexion Google Sheets impossible', 'error');
+  } finally {
+    if (createBtn) { createBtn.disabled = false; createBtn.textContent = 'Créer'; }
+  }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+<!-- ══════════════════════════════════════
+     PROFILE SYSTEM JS
+══════════════════════════════════════ -->
+<script>
+const AVATAR_COLORS = [
+  { cls: 'av-orange', hex: '#F1641E' },
+  { cls: 'av-blue',   hex: '#185FA5' },
+  { cls: 'av-green',  hex: '#3B6D11' },
+  { cls: 'av-purple', hex: '#533AB7' },
+  { cls: 'av-pink',   hex: '#D4537E' },
+  { cls: 'av-teal',   hex: '#1D9E75' },
+];
+
+const EMOJIS = ['🛍️','🎀','🧸','🕯️','💍','🧶','🎨','🪡','🌸','🍃','✨','🦋','🪴','🌿','🎁','🧁'];
+
+let profiles = JSON.parse(localStorage.getItem('etsyProfiles') || 'null') || [
+  { id: 1, name: 'Ma Boutique', emoji: '🛍️', color: 'av-orange' },
+  { id: 2, name: 'Boutique Créa', emoji: '🎨', color: 'av-blue' },
+  { id: 3, name: 'Boutique Déco', emoji: '🕯️', color: 'av-teal' },
+];
+let activeProfile = null;
+
+let cpSelectedEmoji = EMOJIS[0];
+let cpSelectedColor = AVATAR_COLORS[0].cls;
+
+function saveProfiles() {
+  localStorage.setItem('etsyProfiles', JSON.stringify(profiles));
+}
+
+/* ── Render profile screen ── */
+function renderProfileScreen() {
+  const grid = document.getElementById('psGrid');
+  grid.innerHTML = profiles.map(p => `
+    <div class="ps-card" style="position:relative;" id="psCard-${p.id}">
+      <div class="ps-avatar ${p.color}" onclick="handleCardClick(${p.id})">${p.emoji}</div>
+      <div class="ps-name">${p.name}</div>
+      <button class="ps-delete-btn" onclick="askDeleteProfile(${p.id}, event)" title="Supprimer">✕</button>
+    </div>
+  `).join('');
+}
+
+/* ── Card click: select or ignore in manage mode ── */
+function handleCardClick(id) {
+  if (document.body.classList.contains('manage-mode')) return;
+  selectProfile(id);
+}
+
+/* ── Toggle manage mode ── */
+let manageMode = false;
+function toggleManageMode() {
+  manageMode = !manageMode;
+  document.body.classList.toggle('manage-mode', manageMode);
+  const btn = document.getElementById('manageModeBtn');
+  if (manageMode) {
+    btn.textContent = '✓ Terminer';
+    btn.classList.add('active-manage');
+  } else {
+    btn.textContent = '✎ Gérer les boutiques';
+    btn.classList.remove('active-manage');
+  }
+}
+
+/* ── Ask delete confirmation ── */
+let profileToDelete = null;
+function askDeleteProfile(id, e) {
+  e.stopPropagation();
+  const p = profiles.find(x => x.id === id);
+  if (!p) return;
+  profileToDelete = id;
+  document.getElementById('cdEmoji').textContent = p.emoji;
+  document.getElementById('cdTitle').textContent = `Supprimer « ${p.name} » ?`;
+  document.getElementById('cdText').textContent =
+    `Cette action est irréversible. La boutique « ${p.name} » sera définitivement supprimée.`;
+  document.getElementById('confirmDeleteOverlay').classList.add('open');
+}
+
+function closeConfirmDelete() {
+  document.getElementById('confirmDeleteOverlay').classList.remove('open');
+  profileToDelete = null;
+}
+
+function confirmDeleteProfile() {
+  if (profileToDelete === null) return;
+  profiles = profiles.filter(p => p.id !== profileToDelete);
+  saveProfiles();
+  closeConfirmDelete();
+  renderProfileScreen();
+  // re-apply manage mode styles on newly rendered cards
+  if (manageMode) document.body.classList.add('manage-mode');
+}
+
+/* ── Select profile → enter dashboard ── */
+function selectProfile(id) {
+  activeProfile = profiles.find(p => p.id === id);
+  updateSidebarShop();
+  updateDashboardTitle();
+
+  const screen = document.getElementById('profileScreen');
+  screen.classList.add('fade-out');
+  setTimeout(() => {
+    screen.style.display = 'none';
+    /* Charger les transactions de cette boutique depuis Google Sheets */
+    loadTransactionsFromSheet(activeProfile.name);
+  }, 600);
+}
+
+function updateSidebarShop() {
+  if (!activeProfile) return;
+  document.getElementById('sidebarShopName').textContent = activeProfile.name;
+  const av = document.getElementById('sidebarAvatar');
+  av.className = `sidebar-shop-avatar ${activeProfile.color}`;
+  av.textContent = activeProfile.emoji;
+}
+
+function updateDashboardTitle() {
+  if (!activeProfile) return;
+  document.querySelector('.page-sub').textContent = `Performances de ${activeProfile.name}`;
+  document.title = `${activeProfile.name} — Dashboard Etsy`;
+}
+
+/* ── Switch back to profile screen ── */
+function goToProfiles() {
+  manageMode = false;
+  document.body.classList.remove('manage-mode');
+  const btn = document.getElementById('manageModeBtn');
+  if (btn) { btn.textContent = '✎ Gérer les boutiques'; btn.classList.remove('active-manage'); }
+  const screen = document.getElementById('profileScreen');
+  screen.style.display = 'flex';
+  screen.style.opacity = '0';
+  screen.classList.remove('fade-out');
+  requestAnimationFrame(() => { screen.style.transition = 'opacity 0.4s'; screen.style.opacity = '1'; });
+  renderProfileScreen();
+}
+
+/* ── Create profile modal ── */
+function openCreateProfile() {
+  cpSelectedEmoji = EMOJIS[0];
+  cpSelectedColor = AVATAR_COLORS[0].cls;
+  document.getElementById('cpName').value = '';
+
+  const ep = document.getElementById('cpEmojiPicker');
+  ep.innerHTML = EMOJIS.map(e => `
+    <button class="cp-emoji-btn ${e === cpSelectedEmoji ? 'selected' : ''}"
+            onclick="selectCpEmoji('${e}', this)">${e}</button>
+  `).join('');
+
+  const cp = document.getElementById('cpColorPicker');
+  cp.innerHTML = AVATAR_COLORS.map((c, i) => `
+    <div class="cp-color-btn ${i === 0 ? 'selected' : ''}"
+         style="background:${c.hex};"
+         onclick="selectCpColor('${c.cls}', this)"></div>
+  `).join('');
+
+  document.getElementById('createProfileOverlay').classList.add('open');
+}
+
+function closeCreateProfile() {
+  document.getElementById('createProfileOverlay').classList.remove('open');
+}
+
+function handleCpOverlay(e) {
+  if (e.target === document.getElementById('createProfileOverlay')) closeCreateProfile();
+}
+
+function selectCpEmoji(emoji, btn) {
+  cpSelectedEmoji = emoji;
+  document.querySelectorAll('.cp-emoji-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function selectCpColor(cls, btn) {
+  cpSelectedColor = cls;
+  document.querySelectorAll('.cp-color-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function saveNewProfile() {
+  const name = document.getElementById('cpName').value.trim();
+  if (!name) { document.getElementById('cpName').focus(); return; }
+  const newProfile = {
+    id: Date.now(),
+    name,
+    emoji: cpSelectedEmoji,
+    color: cpSelectedColor
+  };
+  profiles.push(newProfile);
+  saveProfiles();
+  closeCreateProfile();
+  renderProfileScreen();
+}
+
+/* ── Init ── */
+renderProfileScreen();
+</script>
+</body>
+</html>
